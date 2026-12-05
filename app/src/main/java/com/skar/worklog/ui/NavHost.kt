@@ -1,5 +1,7 @@
 package com.skar.worklog.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,7 +32,16 @@ private fun NavBackStackEntry.ifResumed(action: () -> Unit) {
 @Composable
 fun WorklogNavHost(settings: AppSettings) {
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = Routes.LIST) {
+    // No screen transitions: Navigation Compose would otherwise cross-fade every screen
+    // change over 700 ms, which makes the app feel slow (e.g. after tapping +).
+    NavHost(
+        navController = nav,
+        startDestination = Routes.LIST,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
+    ) {
         composable(Routes.LIST) { entry ->
             EntryListScreen(
                 viewModel = viewModel(factory = AppViewModels.Factory),
