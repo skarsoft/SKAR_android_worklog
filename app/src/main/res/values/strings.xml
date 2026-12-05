@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Worklog</string>
+
+    <!-- List -->
+    <string name="add_entry">Add entry</string>
+    <string name="filter">Filter</string>
+    <string name="settings">Settings</string>
+    <string name="filter_hint">Filter notes…</string>
+    <string name="close_filter">Close filter</string>
+    <string name="clear">Clear</string>
+    <string name="date_range">Any date</string>
+    <string name="with_location">With location</string>
+    <string name="empty_title">No entries yet</string>
+    <string name="empty_body">Tap + to stamp the current time.</string>
+    <string name="no_matches_title">Nothing matches</string>
+    <string name="no_matches_body">Try fewer words or a wider date range.</string>
+    <string name="no_note">No note</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="load_error">Could not load entries</string>
+    <string name="retry">Retry</string>
+
+    <!-- Edit -->
+    <string name="new_entry">New entry</string>
+    <string name="edit_entry">Edit entry</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="delete">Delete</string>
+    <string name="now">Now</string>
+    <string name="note_hint">What happened?</string>
+    <string name="include_location">Include location</string>
+    <string name="location_acquiring">Getting location… you can save now, it will be attached when found.</string>
+    <string name="location_unavailable">Location unavailable. The entry will be saved without it.</string>
+    <string name="location_denied">Location permission was denied.</string>
+    <string name="open_map">Show on map</string>
+    <string name="no_map_app">No map app installed</string>
+    <string name="delete_title">Delete this entry?</string>
+    <string name="delete_body">This cannot be undone.</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="pick_time">Change time</string>
+
+    <!-- Settings -->
+    <string name="back">Back</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Dynamic color</string>
+    <string name="dynamic_color_desc">Use colors from your wallpaper</string>
+    <string name="date_and_time">Date &amp; time</string>
+    <string name="time_format">Time format</string>
+    <string name="time_system">System</string>
+    <string name="time_24">24-hour</string>
+    <string name="time_12">12-hour</string>
+    <string name="show_seconds">Show seconds</string>
+    <string name="relative_dates">Today / Yesterday</string>
+    <string name="relative_dates_desc">Label recent days by name in the list</string>
+    <string name="date_format">Date format</string>
+    <string name="date_system">System default</string>
+    <string name="date_custom">Custom…</string>
+    <string name="custom_pattern">Pattern</string>
+    <string name="custom_pattern_help">Letters like d, M, y, E, e.g. EEE d.M.yyyy</string>
+    <string name="invalid_pattern">Not a valid date pattern</string>
+    <string name="entries">Entries</string>
+    <string name="location_default">Include location by default</string>
+    <string name="location_default_desc">Pre-tick \"Include location\" for new entries</string>
+    <string name="version">Version %1$s</string>
+</resources>
