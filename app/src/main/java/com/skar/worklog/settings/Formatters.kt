@@ -31,6 +31,17 @@ class Formatters(
     fun date(epochMillis: Long): String = date(Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate())
 
     companion object {
+        /** Compact length of a task: "<1m", "45m", "2h 28m", "26h 5m". */
+        fun duration(millis: Long): String {
+            val minutes = millis / 60_000
+            return when {
+                minutes < 1 -> "<1m"
+                minutes < 60 -> "${minutes}m"
+                minutes % 60 == 0L -> "${minutes / 60}h"
+                else -> "${minutes / 60}h ${minutes % 60}m"
+            }
+        }
+
         fun timePattern(is24Hour: Boolean, showSeconds: Boolean): String = when {
             is24Hour && showSeconds -> "HH:mm:ss"
             is24Hour -> "HH:mm"

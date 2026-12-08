@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EntryDao {
@@ -47,4 +48,14 @@ interface EntryDao {
 
     @Query("UPDATE entries SET latitude = :latitude, longitude = :longitude, accuracy = :accuracy WHERE id = :id")
     suspend fun setLocation(id: Long, latitude: Double, longitude: Double, accuracy: Float?)
+
+    /** Tasks not yet ended, oldest first. Room re-emits only when `entries` is written. */
+    @Query("SELECT * FROM entries WHERE running = 1 ORDER BY timestamp ASC, id ASC")
+    fun runningTasks(): Flow<List<Entry>>
+
+    @Query("UPDATE entries SET running = 0, endTimestamp = :at WHERE id = :id AND running = 1")
+    suspend fun endTask(id: Long, at: Long)
+
+    @Query("UPDATE entries SET running = 1, endTimestamp = NULL WHERE id = :id")
+    suspend fun reopenTask(id: Long)
 }

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -32,6 +33,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +65,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.skar.worklog.R
+import com.skar.worklog.settings.Formatters
 import com.skar.worklog.ui.common.LocalFormatters
 import com.skar.worklog.ui.common.describe
 import com.skar.worklog.ui.common.openMap
@@ -76,8 +79,7 @@ fun EditEntryScreen(viewModel: EditEntryViewModel, onClose: () -> Unit) {
     val state = viewModel.state
     val fmt = LocalFormatters.current
     val context = LocalContext.current
-    var showDate by remember { mutableStateOf(false) }
-    var showTime by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf<Picker?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
 
@@ -128,7 +130,12 @@ fun EditEntryScreen(viewModel: EditEntryViewModel, onClose: () -> Unit) {
                             Icon(Icons.Default.Delete, stringResource(R.string.delete))
                         }
                     }
-                    TextButton(onClick = viewModel::save, enabled = state.loaded) {
+                    if (viewModel.isNew) {
+                        TextButton(onClick = viewModel::start, enabled = state.loaded) {
+                            Text(stringResource(R.string.start))
+                        }
+                    }
+                    TextButton(onClick = viewModel::save, enabled = state.loaded && viewModel.endValid) {
                         Text(stringResource(R.string.save))
                     }
                 },
@@ -144,9 +151,18 @@ fun EditEntryScreen(viewModel: EditEntryViewModel, onClose: () -> Unit) {
                 .padding(horizontal = 16.dp),
         ) {
             // When
+            val isTask = state.running || state.endTimestamp != null
+            if (isTask) {
+                Text(
+                    stringResource(R.string.started),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    onClick = { showTime = true },
+                    onClick = { picking = Picker.StartTime },
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -164,10 +180,22 @@ fun EditEntryScreen(viewModel: EditEntryViewModel, onClose: () -> Unit) {
                     Text(stringResource(R.string.now))
                 }
             }
-            TextButton(onClick = { showDate = true }) {
+            TextButton(onClick = { picking = Picker.StartDate }) {
                 Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(fmt.date(state.timestamp), style = MaterialTheme.typography.titleMedium)
+            }
+
+            if (isTask) {
+                Spacer(Modifier.height(8.dp))
+                TaskEndSection(
+                    state = state,
+                    endValid = viewModel.endValid,
+                    onEndNow = viewModel::endNow,
+                    onPickEndTime = { picking = Picker.EndTime },
+                    onPickEndDate = { picking = Picker.EndDate },
+                    onSetEndNow = viewModel::setEndNow,
+                )
             }
 
             Spacer(Modifier.height(8.dp))
@@ -190,43 +218,55 @@ fun EditEntryScreen(viewModel: EditEntryViewModel, onClose: () -> Unit) {
         }
     }
 
-    if (showDate) {
+    val pickerMillis = when (picking) {
+        Picker.StartDate, Picker.StartTime -> state.timestamp
+        Picker.EndDate, Picker.EndTime -> state.endTimestamp
+        null -> null
+    }
+    if (pickerMillis != null && (picking == Picker.StartDate || picking == Picker.EndDate)) {
+        val isEnd = picking == Picker.EndDate
         val zone = ZoneId.systemDefault()
-        val current = Instant.ofEpochMilli(state.timestamp).atZone(zone).toLocalDate()
+        val current = Instant.ofEpochMilli(pickerMillis).atZone(zone).toLocalDate()
         val pickerState = rememberDatePickerState(
             initialSelectedDateMillis = current.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
         )
         DatePickerDialog(
-            onDismissRequest = { showDate = false },
+            onDismissRequest = { picking = null },
             confirmButton = {
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let {
-                        viewModel.setDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+                        val date = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                        if (isEnd) viewModel.setEndDate(date) else viewModel.setDate(date)
                     }
-                    showDate = false
+                    picking = null
                 }) { Text(stringResource(R.string.ok)) }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { picking = null }) { Text(stringResource(R.string.cancel)) } },
         ) { DatePicker(state = pickerState) }
     }
 
-    if (showTime) {
-        val time = Instant.ofEpochMilli(state.timestamp).atZone(ZoneId.systemDefault())
+    if (pickerMillis != null && (picking == Picker.StartTime || picking == Picker.EndTime)) {
+        val isEnd = picking == Picker.EndTime
+        val time = Instant.ofEpochMilli(pickerMillis).atZone(ZoneId.systemDefault())
         val pickerState = rememberTimePickerState(time.hour, time.minute, is24Hour = fmt.is24Hour)
-        Dialog(onDismissRequest = { showTime = false }) {
+        Dialog(onDismissRequest = { picking = null }) {
             Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        stringResource(R.string.pick_time),
+                        stringResource(if (isEnd) R.string.pick_end_time else R.string.pick_time),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.align(Alignment.Start).padding(bottom = 20.dp),
                     )
                     TimePicker(state = pickerState)
                     Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { showTime = false }) { Text(stringResource(R.string.cancel)) }
+                        TextButton(onClick = { picking = null }) { Text(stringResource(R.string.cancel)) }
                         TextButton(onClick = {
-                            viewModel.setTime(pickerState.hour, pickerState.minute)
-                            showTime = false
+                            if (isEnd) {
+                                viewModel.setEndTime(pickerState.hour, pickerState.minute)
+                            } else {
+                                viewModel.setTime(pickerState.hour, pickerState.minute)
+                            }
+                            picking = null
                         }) { Text(stringResource(R.string.ok)) }
                     }
                 }
@@ -262,6 +302,84 @@ fun EditEntryScreen(viewModel: EditEntryViewModel, onClose: () -> Unit) {
             dismissButton = {
                 TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.keep_editing)) }
             },
+        )
+    }
+}
+
+private enum class Picker { StartDate, StartTime, EndDate, EndTime }
+
+/** A running task gets an End now button; an ended task gets its editable end and duration. */
+@Composable
+private fun TaskEndSection(
+    state: EditState,
+    endValid: Boolean,
+    onEndNow: () -> Unit,
+    onPickEndTime: () -> Unit,
+    onPickEndDate: () -> Unit,
+    onSetEndNow: () -> Unit,
+) {
+    val fmt = LocalFormatters.current
+    val colors = MaterialTheme.colorScheme
+    val end = state.endTimestamp
+    if (state.running || end == null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.PlayArrow, null, Modifier.size(20.dp), tint = colors.primary)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                stringResource(R.string.running),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.primary,
+                modifier = Modifier.weight(1f),
+            )
+            FilledTonalButton(onClick = onEndNow, enabled = state.loaded) { Text(stringResource(R.string.end_now)) }
+        }
+        return
+    }
+    Text(
+        stringResource(R.string.ended),
+        style = MaterialTheme.typography.labelLarge,
+        color = colors.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Surface(
+            onClick = onPickEndTime,
+            shape = RoundedCornerShape(12.dp),
+            color = colors.secondaryContainer,
+            contentColor = colors.onSecondaryContainer,
+        ) {
+            Text(
+                fmt.time(end),
+                style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        TextButton(onClick = onSetEndNow) {
+            Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.now))
+        }
+        Spacer(Modifier.weight(1f))
+        if (endValid) {
+            Text(
+                Formatters.duration(end - state.timestamp),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
+    }
+    TextButton(onClick = onPickEndDate) {
+        Icon(Icons.Default.DateRange, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(fmt.date(end), style = MaterialTheme.typography.titleMedium)
+    }
+    if (!endValid) {
+        Text(
+            stringResource(R.string.end_before_start),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.error,
+            modifier = Modifier.padding(start = 12.dp),
         )
     }
 }

@@ -21,6 +21,11 @@
     <string name="tomorrow">Tomorrow</string>
     <string name="load_error">Could not load entries</string>
     <string name="retry">Retry</string>
+    <string name="running">Running</string>
+    <string name="since">since %1$s</string>
+    <string name="end">End</string>
+    <string name="task_ended">Task ended</string>
+    <string name="undo">Undo</string>
 
     <!-- Edit -->
     <string name="new_entry">New entry</string>
@@ -43,6 +48,12 @@
     <string name="discard">Discard</string>
     <string name="keep_editing">Keep editing</string>
     <string name="pick_time">Change time</string>
+    <string name="start">Start</string>
+    <string name="started">Started</string>
+    <string name="pick_end_time">Change end time</string>
+    <string name="end_now">End now</string>
+    <string name="ended">Ended</string>
+    <string name="end_before_start">End is before start</string>
 
     <!-- Settings -->
     <string name="back">Back</string>

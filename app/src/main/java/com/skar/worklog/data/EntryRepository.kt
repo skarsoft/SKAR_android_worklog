@@ -38,6 +38,9 @@ class EntryRepository(private val dao: EntryDao) {
     suspend fun insert(entry: Entry): Long = dao.insert(entry)
     suspend fun update(entry: Entry) = dao.update(entry)
     suspend fun delete(id: Long) = dao.delete(id)
+    fun runningTasks(): Flow<List<Entry>> = dao.runningTasks()
+    suspend fun endTask(id: Long, at: Long = System.currentTimeMillis()) = dao.endTask(id, at)
+    suspend fun reopenTask(id: Long) = dao.reopenTask(id)
     suspend fun setLocation(id: Long, fix: LocationFix) =
         dao.setLocation(id, fix.latitude, fix.longitude, fix.accuracy)
 

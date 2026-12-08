@@ -11,6 +11,11 @@ filtered.
 - The + button opens a new entry stamped with the moment you tapped it. The
   keyboard opens straight away, so you can start typing.
 - Change an entry's date and time, or reset it to now.
+- Time tasks without a running clock: tap **Start** instead of Save to begin
+  a task, then **End** when it's done. Running tasks stay pinned above the
+  list with their End button, and ended tasks show their end time and
+  duration (for example "→ 11:40 · 2h 28m"). An accidental End can be undone,
+  and the end time can be edited later. Nothing ticks in the background.
 - Optional "Include location" checkbox that attaches your GPS/network
   position. If you save before the position is found, it's attached when it
   arrives (up to 30 seconds). Tap the coordinates to open them in a map app.

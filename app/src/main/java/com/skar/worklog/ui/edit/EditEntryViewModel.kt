@@ -23,6 +23,10 @@ enum class LocationStatus { Idle, Acquiring, Ready, Unavailable, PermissionDenie
 data class EditState(
     val loaded: Boolean = false,
     val timestamp: Long,
+    /** Set once a task has ended. */
+    val endTimestamp: Long? = null,
+    /** A started task that has not ended yet. */
+    val running: Boolean = false,
     val note: String = "",
     val includeLocation: Boolean = false,
     val location: LocationFix? = null,
@@ -63,6 +67,8 @@ class EditEntryViewModel(
                     state.copy(
                         loaded = true,
                         timestamp = entry.timestamp,
+                        endTimestamp = entry.endTimestamp,
+                        running = entry.running,
                         note = entry.note,
                         includeLocation = fix != null,
                         location = fix,
@@ -80,9 +86,14 @@ class EditEntryViewModel(
                 state.note.isNotBlank()
             } else {
                 o.note != state.note || o.timestamp != state.timestamp ||
+                    o.endTimestamp != state.endTimestamp ||
                     o.locationFix != state.location.takeIf { state.includeLocation }
             }
         }
+
+    /** False when an ended task's end lies before its start. */
+    val endValid: Boolean
+        get() = state.endTimestamp.let { it == null || it >= state.timestamp }
 
     fun hasLocationPermission() = container.location.hasPermission()
 
@@ -91,19 +102,39 @@ class EditEntryViewModel(
     }
 
     fun setDate(date: LocalDate) {
-        val time = Instant.ofEpochMilli(state.timestamp).atZone(zone)
-        state = state.copy(timestamp = time.with(date).toInstant().toEpochMilli())
+        state = state.copy(timestamp = withDate(state.timestamp, date))
     }
 
     fun setTime(hour: Int, minute: Int) {
-        val time = Instant.ofEpochMilli(state.timestamp).atZone(zone)
-            .withHour(hour).withMinute(minute).withSecond(0).withNano(0)
-        state = state.copy(timestamp = time.toInstant().toEpochMilli())
+        state = state.copy(timestamp = withTime(state.timestamp, hour, minute))
     }
 
     fun setNow() {
         state = state.copy(timestamp = System.currentTimeMillis())
     }
+
+    fun setEndDate(date: LocalDate) {
+        val end = state.endTimestamp ?: return
+        state = state.copy(endTimestamp = withDate(end, date))
+    }
+
+    fun setEndTime(hour: Int, minute: Int) {
+        val end = state.endTimestamp ?: return
+        state = state.copy(endTimestamp = withTime(end, hour, minute))
+    }
+
+    fun setEndNow() {
+        if (state.endTimestamp == null) return
+        state = state.copy(endTimestamp = System.currentTimeMillis())
+    }
+
+    private fun withDate(millis: Long, date: LocalDate): Long =
+        Instant.ofEpochMilli(millis).atZone(zone).with(date).toInstant().toEpochMilli()
+
+    private fun withTime(millis: Long, hour: Int, minute: Int): Long =
+        Instant.ofEpochMilli(millis).atZone(zone)
+            .withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+            .toInstant().toEpochMilli()
 
     /** Call with true only once location permission is granted. */
     fun setIncludeLocation(include: Boolean) {
@@ -142,9 +173,23 @@ class EditEntryViewModel(
         }
     }
 
+    /** New entry only: saves it as a running task. */
+    fun start() {
+        if (!isNew) return
+        state = state.copy(running = true, endTimestamp = null)
+        save()
+    }
+
+    /** Running task only: stamps the end now and saves any other edits with it. */
+    fun endNow() {
+        if (!state.running) return
+        state = state.copy(running = false, endTimestamp = maxOf(System.currentTimeMillis(), state.timestamp))
+        save()
+    }
+
     fun save() {
         val s = state
-        if (!s.loaded || s.closed) return
+        if (!s.loaded || s.closed || !endValid) return
         val fix = s.location.takeIf { s.includeLocation }
         val pending = locationJob.takeIf { s.includeLocation && fix == null && it?.isActive == true }
         val entries = container.entries
@@ -154,6 +199,8 @@ class EditEntryViewModel(
                 entries.insert(
                     Entry(
                         timestamp = s.timestamp,
+                        endTimestamp = s.endTimestamp,
+                        running = s.running,
                         note = s.note.trim(),
                         latitude = fix?.latitude,
                         longitude = fix?.longitude,
@@ -164,6 +211,8 @@ class EditEntryViewModel(
                 entries.update(
                     base.copy(
                         timestamp = s.timestamp,
+                        endTimestamp = s.endTimestamp,
+                        running = s.running,
                         note = s.note.trim(),
                         latitude = fix?.latitude,
                         longitude = fix?.longitude,
