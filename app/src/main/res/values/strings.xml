@@ -26,6 +26,11 @@
     <string name="end">End</string>
     <string name="task_ended">Task ended</string>
     <string name="undo">Undo</string>
+    <!-- Task length: under a minute, minutes, whole hours, hours and minutes -->
+    <string name="duration_under_minute">&lt;1m</string>
+    <string name="duration_minutes">%1$dm</string>
+    <string name="duration_hours">%1$dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
 
     <!-- Edit -->
     <string name="new_entry">New entry</string>
@@ -58,6 +63,10 @@
     <!-- Settings -->
     <string name="back">Back</string>
     <string name="appearance">Appearance</string>
+    <string name="language">Language</string>
+    <!-- Language names are shown in their own language -->
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_lt" translatable="false">Lietuvių</string>
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>

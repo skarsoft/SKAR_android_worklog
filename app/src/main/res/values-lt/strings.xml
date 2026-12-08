@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Worklog</string>
+
+    <!-- List -->
+    <string name="add_entry">Pridėti įrašą</string>
+    <string name="filter">Filtruoti</string>
+    <string name="settings">Nustatymai</string>
+    <string name="filter_hint">Filtruoti pastabas…</string>
+    <string name="close_filter">Uždaryti filtrą</string>
+    <string name="clear">Išvalyti</string>
+    <string name="date_range">Bet kuri data</string>
+    <string name="with_location">Su vieta</string>
+    <string name="empty_title">Įrašų dar nėra</string>
+    <string name="empty_body">Bakstelėkite +, kad pažymėtumėte dabartinį laiką.</string>
+    <string name="no_matches_title">Nieko nerasta</string>
+    <string name="no_matches_body">Pabandykite mažiau žodžių arba platesnį datų intervalą.</string>
+    <string name="no_note">Be pastabos</string>
+    <string name="today">Šiandien</string>
+    <string name="yesterday">Vakar</string>
+    <string name="tomorrow">Rytoj</string>
+    <string name="load_error">Nepavyko įkelti įrašų</string>
+    <string name="retry">Bandyti dar kartą</string>
+    <string name="running">Vyksta</string>
+    <string name="since">nuo %1$s</string>
+    <string name="end">Baigti</string>
+    <string name="task_ended">Užduotis baigta</string>
+    <string name="undo">Atšaukti</string>
+    <string name="duration_under_minute">&lt;1 min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d val.</string>
+    <string name="duration_hours_minutes">%1$d val. %2$d min</string>
+
+    <!-- Edit -->
+    <string name="new_entry">Naujas įrašas</string>
+    <string name="edit_entry">Redaguoti įrašą</string>
+    <string name="save">Išsaugoti</string>
+    <string name="cancel">Atšaukti</string>
+    <string name="ok">Gerai</string>
+    <string name="delete">Ištrinti</string>
+    <string name="now">Dabar</string>
+    <string name="note_hint">Kas nutiko?</string>
+    <string name="include_location">Pridėti vietą</string>
+    <string name="location_acquiring">Nustatoma vieta… Galite išsaugoti jau dabar – vieta bus pridėta, kai tik bus rasta.</string>
+    <string name="location_unavailable">Vieta nepasiekiama. Įrašas bus išsaugotas be jos.</string>
+    <string name="location_denied">Leidimas naudoti vietą nesuteiktas.</string>
+    <string name="open_map">Rodyti žemėlapyje</string>
+    <string name="no_map_app">Neįdiegta jokia žemėlapių programa</string>
+    <string name="delete_title">Ištrinti šį įrašą?</string>
+    <string name="delete_body">Šio veiksmo atšaukti nebus galima.</string>
+    <string name="discard_title">Atmesti pakeitimus?</string>
+    <string name="discard">Atmesti</string>
+    <string name="keep_editing">Tęsti redagavimą</string>
+    <string name="pick_time">Keisti laiką</string>
+    <string name="start">Pradėti</string>
+    <string name="started">Pradėta</string>
+    <string name="pick_end_time">Keisti pabaigos laiką</string>
+    <string name="end_now">Baigti dabar</string>
+    <string name="ended">Baigta</string>
+    <string name="end_before_start">Pabaiga yra anksčiau nei pradžia</string>
+
+    <!-- Settings -->
+    <string name="back">Atgal</string>
+    <string name="appearance">Išvaizda</string>
+    <string name="language">Kalba</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistemos</string>
+    <string name="theme_light">Šviesi</string>
+    <string name="theme_dark">Tamsi</string>
+    <string name="dynamic_color">Dinaminės spalvos</string>
+    <string name="dynamic_color_desc">Naudoti ekrano fono spalvas</string>
+    <string name="date_and_time">Data ir laikas</string>
+    <string name="time_format">Laiko formatas</string>
+    <string name="time_system">Sistemos</string>
+    <string name="time_24">24 val.</string>
+    <string name="time_12">12 val.</string>
+    <string name="show_seconds">Rodyti sekundes</string>
+    <string name="relative_dates">Šiandien / Vakar</string>
+    <string name="relative_dates_desc">Sąraše artimiausias dienas vadinti žodžiais</string>
+    <string name="date_format">Datos formatas</string>
+    <string name="date_system">Sistemos numatytasis</string>
+    <string name="date_custom">Pasirinktinis…</string>
+    <string name="custom_pattern">Šablonas</string>
+    <string name="custom_pattern_help">Raidės d, M, y, E, pvz., EEE d.M.yyyy</string>
+    <string name="invalid_pattern">Netinkamas datos šablonas</string>
+    <string name="entries">Įrašai</string>
+    <string name="location_default">Vietą pridėti pagal numatymą</string>
+    <string name="location_default_desc">Naujiems įrašams iš anksto pažymėti „Pridėti vietą“</string>
+    <string name="version">Versija %1$s</string>
+</resources>

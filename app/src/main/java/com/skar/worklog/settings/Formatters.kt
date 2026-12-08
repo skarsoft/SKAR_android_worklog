@@ -8,6 +8,14 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
+/** Patterns for [Formatters.duration], taken from the current language's string resources. */
+data class DurationUnits(
+    val underMinute: String = "<1m",
+    val minutes: String = "%1\$dm",
+    val hours: String = "%1\$dh",
+    val hoursMinutes: String = "%1\$dh %2\$dm",
+)
+
 /** Date/time formatting derived from [AppSettings]; built once per settings change. */
 @Immutable
 class Formatters(
@@ -15,6 +23,7 @@ class Formatters(
     systemIs24Hour: Boolean,
     private val locale: Locale,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    private val units: DurationUnits = DurationUnits(),
 ) {
     val is24Hour: Boolean = when (settings.timeFormat) {
         TimeFormat.SYSTEM -> systemIs24Hour
@@ -30,18 +39,18 @@ class Formatters(
     fun date(date: LocalDate): String = dateFormatter.format(date)
     fun date(epochMillis: Long): String = date(Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate())
 
-    companion object {
-        /** Compact length of a task: "<1m", "45m", "2h 28m", "26h 5m". */
-        fun duration(millis: Long): String {
-            val minutes = millis / 60_000
-            return when {
-                minutes < 1 -> "<1m"
-                minutes < 60 -> "${minutes}m"
-                minutes % 60 == 0L -> "${minutes / 60}h"
-                else -> "${minutes / 60}h ${minutes % 60}m"
-            }
+    /** Compact length of a task, e.g. "<1m", "45m", "2h", "2h 28m" in English. */
+    fun duration(millis: Long): String {
+        val minutes = millis / 60_000
+        return when {
+            minutes < 1 -> units.underMinute
+            minutes < 60 -> String.format(locale, units.minutes, minutes)
+            minutes % 60 == 0L -> String.format(locale, units.hours, minutes / 60)
+            else -> String.format(locale, units.hoursMinutes, minutes / 60, minutes % 60)
         }
+    }
 
+    companion object {
         fun timePattern(is24Hour: Boolean, showSeconds: Boolean): String = when {
             is24Hour && showSeconds -> "HH:mm:ss"
             is24Hour -> "HH:mm"

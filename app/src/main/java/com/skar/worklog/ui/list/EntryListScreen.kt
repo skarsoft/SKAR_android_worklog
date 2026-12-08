@@ -369,7 +369,7 @@ private fun endSummary(start: Long, end: Long, fmt: Formatters): String {
     val otherDay = Instant.ofEpochMilli(start).atZone(zone).toLocalDate() !=
         Instant.ofEpochMilli(end).atZone(zone).toLocalDate()
     val at = if (otherDay) "${fmt.date(end)} ${fmt.time(end)}" else fmt.time(end)
-    return if (end >= start) "→ $at · ${Formatters.duration(end - start)}" else "→ $at"
+    return if (end >= start) "→ $at · ${fmt.duration(end - start)}" else "→ $at"
 }
 
 @Composable

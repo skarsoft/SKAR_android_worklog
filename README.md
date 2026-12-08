@@ -23,10 +23,10 @@ filtered.
   "meeting"), and the matches are highlighted. You can also filter by date
   range and by entries that have a location.
 - Tap an entry to edit or delete it.
-- Settings: Light, Dark or System theme, optional wallpaper colors
-  (Android 12+), 24-hour, 12-hour or system time format, show seconds,
-  Today/Yesterday labels, preset or custom date formats, and whether location
-  is ticked by default.
+- Settings: language (English, Lithuanian or the phone's), Light, Dark or
+  System theme, optional wallpaper colors (Android 12+), 24-hour, 12-hour or
+  system time format, show seconds, Today/Yesterday labels, preset or custom
+  date formats, and whether location is ticked by default.
 - Fast with large logs: the list loads in pages, and filtering uses a
   full-text index.
 

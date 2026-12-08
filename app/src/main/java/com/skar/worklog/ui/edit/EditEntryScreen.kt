@@ -65,7 +65,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.skar.worklog.R
-import com.skar.worklog.settings.Formatters
 import com.skar.worklog.ui.common.LocalFormatters
 import com.skar.worklog.ui.common.describe
 import com.skar.worklog.ui.common.openMap
@@ -363,7 +362,7 @@ private fun TaskEndSection(
         Spacer(Modifier.weight(1f))
         if (endValid) {
             Text(
-                Formatters.duration(end - state.timestamp),
+                fmt.duration(end - state.timestamp),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.onSurfaceVariant,
             )

@@ -1,5 +1,8 @@
 package com.skar.worklog.ui.settings
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -48,6 +52,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.skar.worklog.BuildConfig
 import com.skar.worklog.R
+import com.skar.worklog.settings.AppLanguage
+import com.skar.worklog.settings.AppLocale
 import com.skar.worklog.settings.AppSettings
 import com.skar.worklog.settings.DatePatterns
 import com.skar.worklog.settings.Formatters
@@ -81,6 +87,8 @@ fun SettingsScreen(settings: AppSettings, viewModel: SettingsViewModel, onBack: 
     val now = remember { System.currentTimeMillis() }
     val today = remember { LocalDate.now() }
     var customDialog by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    var language by remember { mutableStateOf(AppLocale.current(context)) }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -103,6 +111,21 @@ fun SettingsScreen(settings: AppSettings, viewModel: SettingsViewModel, onBack: 
                 .verticalScroll(rememberScrollState()),
         ) {
             Section(stringResource(R.string.appearance))
+            Label(stringResource(R.string.language))
+            Segmented(
+                options = listOf(
+                    AppLanguage.SYSTEM to stringResource(R.string.theme_system),
+                    AppLanguage.ENGLISH to stringResource(R.string.language_en),
+                    AppLanguage.LITHUANIAN to stringResource(R.string.language_lt),
+                ),
+                selected = language,
+                onSelect = { choice ->
+                    if (choice != language) {
+                        language = choice
+                        context.findActivity()?.let { AppLocale.set(it, choice) }
+                    }
+                },
+            )
             Label(stringResource(R.string.theme))
             Segmented(
                 options = listOf(
@@ -191,6 +214,12 @@ fun SettingsScreen(settings: AppSettings, viewModel: SettingsViewModel, onBack: 
             },
         )
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

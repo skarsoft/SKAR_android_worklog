@@ -50,6 +50,10 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get()
     }
+    // The language is switched inside the app, so an app bundle must keep every language.
+    bundle {
+        language { enableSplit = false }
+    }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }

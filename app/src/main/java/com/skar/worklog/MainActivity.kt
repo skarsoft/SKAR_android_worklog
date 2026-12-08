@@ -1,5 +1,6 @@
 package com.skar.worklog
 
+import android.content.Context
 import android.os.Bundle
 import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
@@ -15,7 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.skar.worklog.settings.AppLocale
 import com.skar.worklog.settings.AppSettings
+import com.skar.worklog.settings.DurationUnits
 import com.skar.worklog.settings.Formatters
 import com.skar.worklog.settings.ThemeMode
 import com.skar.worklog.ui.WorklogNavHost
@@ -23,6 +26,10 @@ import com.skar.worklog.ui.common.LocalFormatters
 import com.skar.worklog.ui.theme.WorklogTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -55,7 +62,13 @@ class MainActivity : ComponentActivity() {
         val configuration = LocalConfiguration.current
         val locale = configuration.locales[0]
         val formatters = remember(settings, locale, configuration) {
-            Formatters(settings, DateFormat.is24HourFormat(this), locale)
+            val units = DurationUnits(
+                underMinute = getString(R.string.duration_under_minute),
+                minutes = getString(R.string.duration_minutes),
+                hours = getString(R.string.duration_hours),
+                hoursMinutes = getString(R.string.duration_hours_minutes),
+            )
+            Formatters(settings, DateFormat.is24HourFormat(this), locale, units = units)
         }
         WorklogTheme(darkTheme = dark, dynamicColor = settings.dynamicColor) {
             CompositionLocalProvider(LocalFormatters provides formatters) {
